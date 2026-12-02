@@ -109,7 +109,7 @@ export function formatUsageStatusline(
 		.map((window) => {
 			const percent = `${window.label} ${formatUsagePercent(window.displayPercent)}%`;
 			return window.resetCountdown
-				? `${percent} ↻${window.resetCountdown}`
+				? `${percent} ↻ ${window.resetCountdown}`
 				: percent;
 		})
 		.join(" · ");

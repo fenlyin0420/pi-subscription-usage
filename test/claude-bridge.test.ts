@@ -43,11 +43,11 @@ test("normalizes bridge rate-limit headers into 5h and weekly windows", () => {
 	const nowMs = Date.parse("2026-10-31T14:45:00Z");
 	assert.equal(
 		formatUsageStatusline(report, model, "remaining", nowMs),
-		"5h 80% ↻2h15m · 1w 87% ↻4d21h",
+		"5h 80% ↻ 2h15m · 1w 87% ↻ 4d21h",
 	);
 	assert.equal(
 		formatUsageStatusline(report, model, "used", nowMs),
-		"5h 20% ↻2h15m · 1w 13% ↻4d21h",
+		"5h 20% ↻ 2h15m · 1w 13% ↻ 4d21h",
 	);
 	const event = buildUsageStatusEvent(report, model, "remaining", nowMs);
 	assert.equal(event.status, "ready");

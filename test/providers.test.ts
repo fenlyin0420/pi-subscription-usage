@@ -75,11 +75,11 @@ test("normalizes Codex windows and earned resets", () => {
 	const beforeReset = (1_800_000_000 - (2 * 60 + 13) * 60) * 1_000;
 	assert.equal(
 		formatUsageStatusline(report, undefined, "remaining", beforeReset),
-		"5h 75% ↻2h13m · 1w 50%",
+		"5h 75% ↻ 2h13m · 1w 50%",
 	);
 	assert.equal(
 		formatUsageStatusline(report, undefined, "used", beforeReset),
-		"5h 25% ↻2h13m · 1w 50%",
+		"5h 25% ↻ 2h13m · 1w 50%",
 	);
 	assert.equal(
 		formatUsageStatusline(report, undefined, "remaining", 1_800_000_000_000),

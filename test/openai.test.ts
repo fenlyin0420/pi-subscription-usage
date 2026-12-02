@@ -54,7 +54,7 @@ test("OpenAI app windows reuse the existing bars, status event and countdown", (
 	assert.equal(report.buckets[0].remaining, 99);
 	assert.match(formatUsageReport(report), /█+░*\s+99% left/u);
 	assert.match(formatUsageReport(report, "used"), /1% used/u);
-	assert.equal(formatUsageStatusline(report, model, "remaining", 2_000_000_000_000 - 7_980_000), "1w 99% ↻2h13m");
+	assert.equal(formatUsageStatusline(report, model, "remaining", 2_000_000_000_000 - 7_980_000), "1w 99% ↻ 2h13m");
 	const status = buildUsageStatusEvent(report, model);
 	assert.equal(status.status, "ready");
 	if (status.status === "ready") assert.equal(status.windows[0].remainingPercent, 99);
@@ -175,8 +175,8 @@ test("OpenAI plan and app windows stay separate; footer and event use website pl
 		assert.equal(event.windows.length, 1);
 		assert.equal(event.windows[0].remainingPercent, 82);
 	}
-	assert.equal(formatUsageStatusline(report, model, "remaining", 1_999_920_000_000 - 518400000), "1w 82% ↻6d");
-	assert.equal(formatUsageStatusline(report, model, "used", 1_999_920_000_000 - 518400000), "1w 18% ↻6d");
+	assert.equal(formatUsageStatusline(report, model, "remaining", 1_999_920_000_000 - 518400000), "1w 82% ↻ 6d");
+	assert.equal(formatUsageStatusline(report, model, "used", 1_999_920_000_000 - 518400000), "1w 18% ↻ 6d");
 });
 
 test("missing plan windows or app match never fall back to a different quota domain", () => {
