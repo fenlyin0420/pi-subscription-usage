@@ -50,7 +50,19 @@ const usagePayload = (usedPercent: number) => ({
 
 type Pending = { resolve: (body: unknown) => void };
 
-function fixture() {
+/** Theme stub: keeps the palette decision visible instead of emitting real escape codes. */
+function themeStub() {
+	const calls: [string, string][] = [];
+	return {
+		calls,
+		fg: (color: string, text: string) => {
+			calls.push([color, text]);
+			return `<${color}>${text}</>`;
+		},
+	};
+}
+
+function fixture(options: { theme?: unknown } = {}) {
 	credentials.clear();
 	credentials.set("openai", { type: "oauth", access: appToken(), refresh: "refresh-app" });
 	credentials.set("openai-codex", {
@@ -83,6 +95,7 @@ function fixture() {
 			},
 			notify: () => {},
 			select: async (): Promise<string | undefined> => undefined,
+			...(options.theme ? { theme: options.theme } : {}),
 		},
 	};
 	return { ctx, statuses };
@@ -97,17 +110,15 @@ async function waitFor(condition: () => boolean, label: string): Promise<void> {
 	throw new Error(`timed out waiting for ${label}`);
 }
 
-test("the footer shows no request placeholder and swaps straight to fresh data", async (t) => {
-	const f = fixture();
-	const handlers = new Map<string, Function>();
+/** Holds usage responses open so a test can inspect the footer mid-request. */
+function stubFetch() {
 	const pending: Pending[] = [];
 	const requested: string[] = [];
-	const originalFetch = globalThis.fetch;
+	const original = globalThis.fetch;
 	globalThis.fetch = async (url) => {
 		const target = String(url);
 		requested.push(target);
 		if (target.endsWith("/wham/usage")) {
-			// Held open so the test can inspect the footer mid-request.
 			return await new Promise<Response>((resolve) => {
 				pending.push({
 					resolve: (body) => resolve(new Response(JSON.stringify(body))),
@@ -121,6 +132,19 @@ test("the footer shows no request placeholder and swaps straight to fresh data",
 		}
 		throw new Error(`unexpected request: ${target}`);
 	};
+	return {
+		pending,
+		requested,
+		restore() {
+			globalThis.fetch = original;
+		},
+	};
+}
+
+test("the footer shows no request placeholder and swaps straight to fresh data", async (t) => {
+	const f = fixture();
+	const handlers = new Map<string, Function>();
+	const { pending, requested, restore } = stubFetch();
 	const baseNow = Date.now();
 	try {
 		extension({
@@ -158,7 +182,34 @@ test("the footer shows no request placeholder and swaps straight to fresh data",
 		assert.equal(f.statuses.at(-1), undefined);
 		assert.equal(requested.length, requestsBeforeSwitch);
 	} finally {
-		globalThis.fetch = originalFetch;
+		restore();
+		handlers.get("session_shutdown")?.({}, f.ctx);
+	}
+});
+
+test("with a theme the footer is colored by remaining quota", async () => {
+	const theme = themeStub();
+	const f = fixture({ theme });
+	const handlers = new Map<string, Function>();
+	const { pending, restore } = stubFetch();
+	try {
+		extension({
+			on: (name: string, handler: Function) => handlers.set(name, handler),
+			registerCommand: () => {},
+			events: { emit: () => {} },
+		} as never);
+		handlers.get("session_start")!({}, f.ctx);
+		await waitFor(() => pending.length === 1, "the startup usage request");
+		pending[0].resolve(usagePayload(85));
+		await waitFor(() => f.statuses.length > 0, "the first statusline");
+		// 15% left: label muted, percentage in the error tone.
+		assert.equal(f.statuses.at(-1), "<muted>1w</> <error>15%</>");
+		assert.deepEqual(theme.calls, [
+			["muted", "1w"],
+			["error", "15%"],
+		]);
+	} finally {
+		restore();
 		handlers.get("session_shutdown")?.({}, f.ctx);
 	}
 });

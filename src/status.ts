@@ -96,23 +96,59 @@ export function buildUsageStatusEvent(
 	};
 }
 
+/**
+ * Footer tone for a window, chosen by how much quota is left rather than by the
+ * percentage the footer happens to display. Rounded first so the color always
+ * agrees with the number next to it.
+ */
+export function usageStatuslineTone(
+	remainingPercent: number,
+): "success" | "warning" | "error" {
+	const left = Math.round(remainingPercent);
+	if (left < 20) return "error";
+	if (left < 50) return "warning";
+	return "success";
+}
+
+/**
+ * Optional color hooks for the footer. Pi renders whatever `setStatus()` receives,
+ * so a caller holding a theme can colorize each segment; without hooks the line
+ * stays plain for tests, RPC mode, and non-TUI consumers.
+ */
+export type UsageStatuslineStyle = {
+	/** Wraps a window label such as `5h`. */
+	label?: (text: string) => string;
+	/** Wraps the displayed percentage; `remainingPercent` is always what is left. */
+	percent?: (text: string, remainingPercent: number) => string;
+	/** Wraps `↻ 2h13m` as one unit. */
+	countdown?: (text: string) => string;
+	/** Wraps the ` · ` separator between windows. */
+	separator?: (text: string) => string;
+};
+
 /** Plain fallback for Pi's default footer. Rich rendering belongs to session-ui. */
 export function formatUsageStatusline(
 	report: UsageReport,
 	model?: UsageModel,
 	displayMode: UsageDisplayMode = DEFAULT_USAGE_DISPLAY_MODE,
 	nowMs: number = Date.now(),
+	style?: UsageStatuslineStyle,
 ): string | undefined {
 	const event = buildUsageStatusEvent(report, model, displayMode, nowMs);
 	if (event.status !== "ready" || event.windows.length === 0) return undefined;
-	return event.windows
-		.map((window) => {
-			const percent = `${window.label} ${formatUsagePercent(window.displayPercent)}%`;
-			return window.resetCountdown
-				? `${percent} ↻ ${window.resetCountdown}`
-				: percent;
-		})
-		.join(" · ");
+	const windows = event.windows.map((window) => {
+		const label = style?.label?.(window.label) ?? window.label;
+		const percentText = `${formatUsagePercent(window.displayPercent)}%`;
+		const percent = style?.percent
+			? style.percent(percentText, window.remainingPercent)
+			: percentText;
+		const head = `${label} ${percent}`;
+		if (!window.resetCountdown) return head;
+		const countdown = `↻ ${window.resetCountdown}`;
+		return `${head} ${style?.countdown?.(countdown) ?? countdown}`;
+	});
+	if (windows.length === 1) return windows[0];
+	return windows.join(style?.separator?.(" · ") ?? " · ");
 }
 
 /** Compact two-unit countdown such as `3d4h`, `2h13m`, or `<1m`; past resets yield nothing. */

@@ -41,8 +41,10 @@ import {
 	buildUsageStatusEvent,
 	formatUsageStatusline,
 	type UsageStatusEvent,
+	type UsageStatuslineStyle,
 	unavailableUsageStatusEvent,
 	USAGE_STATUS_EVENT,
+	usageStatuslineTone,
 } from "./status.ts";
 import {
 	adapterForProvider,
@@ -180,6 +182,7 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 			model,
 			displayMode,
 			nowMs,
+			statuslineStyle(ctx),
 		);
 		if (!safeSetStatus(ctx, value)) return;
 		statusModelKey = modelIdentity(model);
@@ -691,4 +694,17 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 
 function isObservedProvider(model: UsageModel | undefined): boolean {
 	return model?.provider === CLAUDE_BRIDGE_PROVIDER_ID;
+}
+
+/** Colorizes the statusline with the active theme; without one the line stays plain. */
+function statuslineStyle(ctx: ExtensionContext): UsageStatuslineStyle {
+	const theme = ctx.ui?.theme;
+	if (typeof theme?.fg !== "function") return {};
+	return {
+		label: (text) => theme.fg("muted", text),
+		percent: (text, remainingPercent) =>
+			theme.fg(usageStatuslineTone(remainingPercent), text),
+		countdown: (text) => theme.fg("dim", text),
+		separator: (text) => theme.fg("borderMuted", text),
+	};
 }
