@@ -82,6 +82,9 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 	let statusGeneration = 0;
 	let statusController: AbortController | undefined;
 	let statusTimer: ReturnType<typeof setTimeout> | undefined;
+	// Identity of the model whose ready status is on screen. A refresh of the same
+	// model keeps it visible; only a different model blanks the footer first.
+	let statusModelKey: string | undefined;
 	// Holds no credential, so session_shutdown leaves it; nothing reads it after.
 	let claudeObservation: UsageReport | undefined;
 
@@ -116,6 +119,7 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 		statusController?.abort();
 		statusController = undefined;
 		clearStatusTimer();
+		statusModelKey = undefined;
 		safeSetStatus(ctx, undefined);
 		emitUnavailableUsage();
 	}
@@ -145,12 +149,14 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 			outcome.state.status === "pending"
 		) {
 			clearStatusTimer();
+			statusModelKey = undefined;
 			safeSetStatus(ctx, undefined);
 			emitUnavailableUsage();
 			return;
 		}
 		if (outcome.state.status !== "ready") {
 			emitUnavailableUsage();
+			statusModelKey = undefined;
 			if (
 				safeSetStatus(
 					ctx,
@@ -176,6 +182,7 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 			nowMs,
 		);
 		if (!safeSetStatus(ctx, value)) return;
+		statusModelKey = modelIdentity(model);
 		if (schedule && sessionActive) scheduleStatusRefresh(ctx, model);
 	}
 
@@ -389,8 +396,14 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 			!controller.signal.aborted &&
 			modelIdentity(ctx.model) === modelIdentity(model);
 		try {
-			// An observed provider answers immediately; a placeholder would only flicker.
-			if (!observed) safeSetStatus(ctx, "usage …");
+			// Never announce the request itself: a same-model refresh keeps the last
+			// value on screen and the fresh one replaces it, so the request is invisible.
+			const modelKey = modelIdentity(model);
+			if (statusModelKey !== undefined && statusModelKey !== modelKey) {
+				statusModelKey = undefined;
+				safeSetStatus(ctx, undefined);
+				emitUnavailableUsage();
+			}
 			const outcome = await queryCurrentState(
 				ctx,
 				model,
@@ -413,6 +426,7 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 			}
 			if (!refreshIsCurrent()) return;
 			try {
+				statusModelKey = undefined;
 				safeSetStatus(ctx, "usage error");
 			} catch {
 				// Error reporting must not stop future refreshes.
@@ -669,6 +683,7 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 		statusController = undefined;
 		cache.clear();
 		failureBackoff.clear();
+		statusModelKey = undefined;
 		safeSetStatus(ctx, undefined);
 		emitUnavailableUsage();
 	});
