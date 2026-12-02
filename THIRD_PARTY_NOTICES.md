@@ -4,6 +4,12 @@ This package selectively adapts MIT-licensed implementation ideas and source
 from the following projects. The original copyright notices and MIT permission
 notice are retained in `LICENSE`.
 
+- `@specode/pi-subscription-usage` 2.0.0 (upstream of this fork)
+  - Copyright (c) 2026 specode
+  - <https://github.com/specode/pi-subscription-usage>
+  - This package is a fork of that project; the upstream commit history is
+    preserved in this repository.
+
 - `@narumitw/pi-usage` 0.53.0
   - Copyright (c) 2026 narumiruna
   - <https://github.com/narumiruna/pi-extensions/tree/main/packages/pi-usage>

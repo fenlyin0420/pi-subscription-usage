@@ -4,10 +4,12 @@
 
 A [Pi](https://github.com/earendil-works/pi-mono) extension that shows your active provider's subscription quota in the footer status bar and a full breakdown via `/usage`.
 
+> Maintained fork of [`specode/pi-subscription-usage`](https://github.com/specode/pi-subscription-usage), published as [`@fenlyin/pi-subscription-usage`](https://www.npmjs.com/package/@fenlyin/pi-subscription-usage). Upstream credit is kept in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+
 Footer status bar:
 
 ```text
-5h 99% ↻2h13m · 1w 85% ↻3d4h
+5h 99% ↻ 2h13m · 1w 85% ↻ 3d4h
 ```
 
 `/usage` output:
@@ -75,13 +77,13 @@ The npm package `claude-bridge`, without the `pi-` prefix, is an unrelated proxy
 From npm:
 
 ```bash
-pi install npm:@specode/pi-subscription-usage
+pi install npm:@fenlyin/pi-subscription-usage
 ```
 
 From GitHub:
 
 ```bash
-pi install git:github.com/specode/pi-subscription-usage
+pi install git:github.com/fenlyin0420/pi-subscription-usage
 ```
 
 From a local directory for development:

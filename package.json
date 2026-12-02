@@ -1,17 +1,17 @@
 {
-  "name": "@specode/pi-subscription-usage",
-  "version": "2.0.0",
+  "name": "@fenlyin/pi-subscription-usage",
+  "version": "2.0.1",
   "description": "Show subscription quota for OpenAI, Codex, OpenCode Go, Grok, Kimi, and Claude (via pi-claude-bridge), plus OpenAI and Codex account reset credits in Pi",
   "type": "module",
   "license": "MIT",
-  "author": "Specode",
-  "homepage": "https://github.com/specode/pi-subscription-usage#readme",
+  "author": "Fenlyin <fenlyin0420@gmail.com>",
+  "homepage": "https://github.com/fenlyin0420/pi-subscription-usage#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/specode/pi-subscription-usage.git"
+    "url": "git+https://github.com/fenlyin0420/pi-subscription-usage.git"
   },
   "bugs": {
-    "url": "https://github.com/specode/pi-subscription-usage/issues"
+    "url": "https://github.com/fenlyin0420/pi-subscription-usage/issues"
   },
   "keywords": [
     "pi-package",

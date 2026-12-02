@@ -4,10 +4,12 @@
 
 一个 [Pi](https://github.com/earendil-works/pi-mono) 扩展：在底部状态栏显示当前订阅还剩多少额度，输入 `/usage` 查看完整明细。
 
+> 本仓库是 [`specode/pi-subscription-usage`](https://github.com/specode/pi-subscription-usage) 的维护分支，发布为 [`@fenlyin/pi-subscription-usage`](https://www.npmjs.com/package/@fenlyin/pi-subscription-usage)。上游署名保留在 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+
 底部状态栏效果：
 
 ```text
-5h 99% ↻2h13m · 1w 85% ↻3d4h
+5h 99% ↻ 2h13m · 1w 85% ↻ 3d4h
 ```
 
 `/usage` 输出示例：
@@ -75,13 +77,13 @@ npm 上有好几个名字相近的包。扩展按 `claude-bridge` 这个 provide
 从 npm 安装：
 
 ```bash
-pi install npm:@specode/pi-subscription-usage
+pi install npm:@fenlyin/pi-subscription-usage
 ```
 
 从 GitHub 安装：
 
 ```bash
-pi install git:github.com/specode/pi-subscription-usage
+pi install git:github.com/fenlyin0420/pi-subscription-usage
 ```
 
 从本地目录安装（开发调试）：
