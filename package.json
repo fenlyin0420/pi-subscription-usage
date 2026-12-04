@@ -1,6 +1,6 @@
 {
   "name": "@fenlyin/pi-subscription-usage",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Show subscription quota for OpenAI, Codex, OpenCode Go, Grok, Kimi, and Claude (via pi-claude-bridge), plus OpenAI and Codex account reset credits in Pi",
   "type": "module",
   "license": "MIT",

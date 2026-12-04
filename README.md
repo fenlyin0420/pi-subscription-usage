@@ -97,6 +97,7 @@ pi install /path/to/pi-subscription-usage
 Sign in through `/login` as described above, then select a model from that provider. From then on:
 
 - The footer status bar shows the active quota windows and refreshes after each turn and every 5 minutes (using a 5-minute cache). A refresh never shows a loading placeholder: the previous value stays up and the new one replaces it when the request finishes.
+- The status line disappears, taking no footer row, whenever there is nothing to show: a provider without subscription quota (any local model, such as llama.cpp or vLLM), a query that failed or lacked a credential, and the time before Claude's first report. The extension never parks placeholder text such as `usage error` in the footer; run `/usage` to see why a query failed.
 - Each window is colored by how much quota is left — green from 50%, yellow below 50%, red below 20% — using the active Pi theme. In `used` mode the color still follows the remaining quota, and labels plus reset countdowns stay muted so the number stands out.
 - Running `/usage` always fetches fresh data for the active provider and shows progress bars, reset times (`MM/DD HH:mm`), and account details.
 - Claude is the exception: its quota is never fetched, only read from Claude Code's responses (see [Claude (Claude Code)](#claude-claude-code)).
@@ -133,7 +134,7 @@ Run `/reload` after changing the config file. `displayMode` applies to the foote
 - Requests go only to each provider's official endpoints. Custom proxies and custom base URLs are refused.
 - Tokens are never written to caches, session files, the status bar, or error messages.
 - The extension does not modify model requests.
-- Several provider usage endpoints are undocumented. If an endpoint changes, the extension shows an error rather than guessing.
+- Several provider usage endpoints are undocumented. If an endpoint changes, the extension reports the error instead of guessing; the footer line clears rather than showing a placeholder.
 
 ## Development
 

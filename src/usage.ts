@@ -146,39 +146,27 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 		model: UsageModel,
 		schedule: boolean,
 	): void {
-		if (
-			outcome.state.status === "unsupported" ||
-			outcome.state.status === "pending"
-		) {
-			clearStatusTimer();
+		const state = outcome.state;
+		if (state.status !== "ready") {
+			// Nothing to report means no footer line at all: Pi gives a status text a
+			// whole row, and a placeholder such as `usage error` under a local model
+			// reads as if the quota were the problem. `/usage` still reports the reason.
 			statusModelKey = undefined;
 			safeSetStatus(ctx, undefined);
 			emitUnavailableUsage();
-			return;
-		}
-		if (outcome.state.status !== "ready") {
-			emitUnavailableUsage();
-			statusModelKey = undefined;
-			if (
-				safeSetStatus(
-					ctx,
-					outcome.state.status === "auth-unavailable"
-						? "usage auth ?"
-						: "usage error",
-				) &&
-				schedule &&
-				sessionActive
-			) {
-				scheduleStatusRefresh(ctx, model);
+			if (state.status === "unsupported" || state.status === "pending") {
+				clearStatusTimer();
+				return;
 			}
+			if (schedule && sessionActive) scheduleStatusRefresh(ctx, model);
 			return;
 		}
 		const nowMs = Date.now();
 		emitUsageStatus(
-			buildUsageStatusEvent(outcome.state.report, model, displayMode, nowMs),
+			buildUsageStatusEvent(state.report, model, displayMode, nowMs),
 		);
 		const value = formatUsageStatusline(
-			outcome.state.report,
+			state.report,
 			model,
 			displayMode,
 			nowMs,
@@ -430,7 +418,8 @@ export default function subscriptionUsage(pi: ExtensionAPI): void {
 			if (!refreshIsCurrent()) return;
 			try {
 				statusModelKey = undefined;
-				safeSetStatus(ctx, "usage error");
+				// A thrown refresh clears the line instead of leaving stale numbers up.
+				safeSetStatus(ctx, undefined);
 			} catch {
 				// Error reporting must not stop future refreshes.
 			}

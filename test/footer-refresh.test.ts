@@ -187,6 +187,64 @@ test("the footer shows no request placeholder and swaps straight to fresh data",
 	}
 });
 
+test("a failed usage query clears the statusline instead of writing a placeholder", async (t) => {
+	const f = fixture();
+	const handlers = new Map<string, Function>();
+	const original = globalThis.fetch;
+	let failing = false;
+	globalThis.fetch = async () =>
+		failing
+			? new Response("denied", { status: 403 })
+			: new Response(JSON.stringify(usagePayload(18)));
+	const baseNow = Date.now();
+	try {
+		extension({
+			on: (name: string, handler: Function) => handlers.set(name, handler),
+			registerCommand: () => {},
+			events: { emit: () => {} },
+		} as never);
+		handlers.get("session_start")!({}, f.ctx);
+		await waitFor(() => f.statuses.at(-1) === "1w 82%", "the first statusline");
+
+		// Cache expired and the endpoint refuses: the line goes away, no error text.
+		failing = true;
+		t.mock.method(Date, "now", () => baseNow + 6 * 60 * 1_000);
+		await handlers.get("agent_settled")!({}, f.ctx);
+		await waitFor(() => f.statuses.at(-1) === undefined, "the cleared statusline");
+		assert.deepEqual(
+			f.statuses.filter((value) => value !== undefined && value !== "1w 82%"),
+			[],
+			"a failed query must not leave a status text behind",
+		);
+	} finally {
+		globalThis.fetch = original;
+		handlers.get("session_shutdown")?.({}, f.ctx);
+	}
+});
+
+test("a provider without a usable credential shows no statusline", async () => {
+	const f = fixture();
+	const handlers = new Map<string, Function>();
+	const original = globalThis.fetch;
+	globalThis.fetch = async () => {
+		throw new Error("no request may go out without a credential");
+	};
+	try {
+		f.ctx.modelRegistry.getProviderAuth = async () => undefined;
+		extension({
+			on: (name: string, handler: Function) => handlers.set(name, handler),
+			registerCommand: () => {},
+			events: { emit: () => {} },
+		} as never);
+		handlers.get("session_start")!({}, f.ctx);
+		await waitFor(() => f.statuses.length > 0, "the auth-unavailable clear");
+		assert.deepEqual(f.statuses, [undefined]);
+	} finally {
+		globalThis.fetch = original;
+		handlers.get("session_shutdown")?.({}, f.ctx);
+	}
+});
+
 test("with a theme the footer is colored by remaining quota", async () => {
 	const theme = themeStub();
 	const f = fixture({ theme });
